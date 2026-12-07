@@ -1,19 +1,18 @@
 <template>
     <div id="relatorioholder">
-        <div class="agndvenda scroll-brown">
+        <div class="agndvenda">
             <div class="intervdatarelatorio">
                 <div class="soft-panel">
-                    <span> Seus dados de </span>
-                    <input v-model="Relatorio.datas.in" type="date" placeholder="inicio" />
-                    <span> a </span>
-                    <input v-model="Relatorio.datas.fi" type="date" placeholder="fim" />
+                    <span class="field-label"> Seus dados de </span>
+                    <input v-model="Relatorio.datas.in" type="date" aria-label="Início" placeholder="inicio" />
+                    <span class="field-label"> a </span>
+                    <input v-model="Relatorio.datas.fi" type="date" aria-label="Fim" placeholder="fim" />
                 </div>
             </div>
-            <div class="blockwtitleatable agendsfeitos soft-panel">
+            <section class="blockwtitleatable agendsfeitos soft-panel">
                 <div class="agndfeitosearch">
-                    <p> Agendamentos feito por você </p>
-                    <button @click="Relatorio.setRelAgBeFi()"> Mostrar </button>
-                    <p> </p>
+                    <h2> Agendamentos feitos por você </h2>
+                    <button type="button" @click="Relatorio.setRelAgBeFi()"> Mostrar </button>
                 </div>
                 <div class="agndfeitotable scroll-brown"> 
                     <div class="reltblcont">
@@ -21,32 +20,31 @@
                             <thead>
                                 <tr>
                                     <th> Certificado </th>
-                                    <th> Versao </th>
+                                    <th> Versão </th>
                                     <th> Data </th>
-                                    <th> Venda </th>
-                                    <th> Lucro </th>
+                                    <th class="num"> Venda </th>
+                                    <th class="num"> Lucro </th>
                                     <th> Pago </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr :class="[rt.pago ? 'underline-green' : rt.venda ? 'underline-orange' : 'underline-red']" v-for="(rt, index) in Relatorio.agndsRealizados" :key="index">
                                     <td> {{ rt.cert }} </td>
-                                    <td> {{ rt.versao }} </td>
-                                    <td> {{ rt.data }} </td>
-                                    <td> {{ rt.venda }} </td>
-                                    <td> {{ rt.lucro }} </td>
-                                    <td> {{ rt.pago ? '✔' : ''}} </td>
+                                    <td class="mono"> {{ rt.versao }} </td>
+                                    <td class="mono"> {{ rt.data }} </td>
+                                    <td class="num mono"> {{ rt.venda }} </td>
+                                    <td class="num mono"> {{ rt.lucro }} </td>
+                                    <td> <span v-if="rt.pago" class="tag is-on">Pago</span> </td>
                                 </tr>
                             </tbody>
                         </table>    
                     </div>
                 </div>
-            </div>
-            <div class="blockwtitleatable pagtorecebido soft-panel">
+            </section>
+            <section class="blockwtitleatable pagtorecebido soft-panel">
                 <div class="agndfeitosearch">
-                    <p> Historico dos seus pagamentos </p>
-                    <button @click="Relatorio.setRelPaFeBe()"> Mostrar </button>
-                    <p> </p>
+                    <h2> Histórico dos seus pagamentos </h2>
+                    <button type="button" @click="Relatorio.setRelPaFeBe()"> Mostrar </button>
                 </div>
                 <div class="agndfeitotable scroll-brown"> 
                     <div class="reltblcont">
@@ -55,47 +53,47 @@
                                 <tr>
                                     <th> ID </th>
                                     <th> Data </th>
-                                    <th> Valor </th>
+                                    <th class="num"> Valor </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr v-for="(rt, index) in Relatorio.pagtosRecebidos" :key="index" @click="Relatorio.setRelAgBeFi(rt.id)">
-                                    <td> {{ rt.id }} </td>
-                                    <td> {{ rt.data }} </td>
-                                    <td> {{ rt.valor }} </td>
+                                <tr v-for="(rt, index) in Relatorio.pagtosRecebidos" :key="index" class="clickable" @click="Relatorio.setRelAgBeFi(rt.id)">
+                                    <td class="mono"> {{ rt.id }} </td>
+                                    <td class="mono"> {{ rt.data }} </td>
+                                    <td class="num mono"> {{ rt.valor }} </td>
                                 </tr>
                             </tbody>
                         </table>    
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
         <div v-if="Login.verifPerm(4)" class="relgraficoscont scroll-brown">
-            <div class="soft-panel bmv">
-                <p> Ações mais executadas </p>
+            <section class="soft-panel bmv">
+                <h2> Ações mais executadas </h2>
                 <div>
-                    <canvas ref="cronoMaisExecutados"> </canvas> 
+                    <canvas ref="cronoMaisExecutados" aria-label="Gráfico: ações mais executadas" role="img"> </canvas> 
                 </div>
-            </div>
+            </section>
 
-            <div class="soft-panel bmv">
-                <p> Top 20 certificados mais visualizados </p>
+            <section class="soft-panel bmv">
+                <h2> Top 20 certificados mais visualizados </h2>
                 <div>
-                    <canvas ref="certMaisUsados"> </canvas> 
+                    <canvas ref="certMaisUsados" aria-label="Gráfico: certificados mais visualizados" role="img"> </canvas> 
                 </div>
-            </div>
+            </section>
             
-            <div class="soft-panel bmv">
-                <p> Top 10 beneficiarios com maiores lucros </p>
+            <section class="soft-panel bmv">
+                <h2> Top 10 beneficiários com maiores lucros </h2>
                 <div>
-                    <canvas ref="maioresLucrosBenefs"> </canvas> 
+                    <canvas ref="maioresLucrosBenefs" aria-label="Gráfico: beneficiários com maiores lucros" role="img"> </canvas> 
                 </div>
-            </div>
+            </section>
         </div>
         <div v-else class="relgraficoscont scroll-brown">
-            <div class="soft-panel bmv"> 
-                <h1> Você está sem permissão para ver os relatorios gerais neste momento. </h1>
-                <h2> Peça à um administrador para que você consiga ver. </h2>
+            <div class="soft-panel bmv no-perm"> 
+                <h2> Você está sem permissão para ver os relatórios gerais neste momento. </h2>
+                <p class="muted"> Peça a um administrador para que você consiga ver. </p>
             </div>
         </div>
     </div>

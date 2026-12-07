@@ -1,77 +1,67 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (deal 1/3, seed internal-back-office-tool-digital-cff5·fa12a748·2026-12-07·r0) · redesign: full · page stylesheet, system in default.css · v2.0.0 */
+/* Tela de login · Hallmark · Dose (tokens em default.css) */
 #logincontainer {
-	background-size: cover;
-
-	display: flex;
-	flex-direction: column;
-
-	align-content: center;
-	align-items: center;
-	
+	display: grid;
+	grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
 	height: 100%;
+	background: var(--color-paper);
 }
 
-#logincontainer > #loginform {
-	position: absolute;
-	top: 50%;
-	left: 50%;
-	transform: translate(-50%, -50%);
-
-	width: 80vw;
-    max-width: 12em;
-	
-	background-color: rgba(245, 222, 179, 0.336);
-	box-shadow: 15px 15px 20px 0px rgba(0, 0, 0, 0.5);
-	
-	border-radius: 2em;
-	border: 1px solid rgba(244, 165, 96, 0.5);
-
-	padding: 1em;
-	
-	font-size: xx-large;
-	text-align: center;
-	
+#logincontainer .login-side {
 	display: flex;
-	flex-direction: column;
-	
-	backdrop-filter: blur(5px);
+	align-items: center;
+	justify-content: center;
+	padding: var(--space-xl) var(--space-lg);
+}
+
+#logincontainer .login-art {
+	background-color: var(--color-band);
+	background-size: cover;
+	background-position: center;
+	border-left: var(--rule-hair) solid var(--color-rule);
+}
+
+#loginform {
+	display: grid;
+	gap: var(--space-md);
+	width: 100%;
+	max-width: 22rem;
+}
+
+#loginform .login-head {
+	display: grid;
+	gap: var(--space-2xs);
+	margin-bottom: var(--space-sm);
+}
+
+#loginform .wordmark {
+	font: 700 var(--text-3xl)/1.02 var(--font-display);
+	letter-spacing: var(--tracking-display);
+	color: var(--color-ink);
+}
+
+#loginform .login-head > p {
+	color: var(--color-muted);
+	font-size: var(--text-md);
+}
+
+#loginform input {
+	width: 100%;
+	min-height: var(--control-h-lg);
 }
 
 #loginform > button {
-	margin: 0;
-	font-size: xx-large;
-
-	border-radius: 1em;
-
-	margin: 0 2em 0 2em;
+	min-height: var(--control-h-lg);
+	margin-top: var(--space-xs);
+	font-size: var(--text-md);
 }
 
-#loginform > input {
-	font-size: xx-large;
-
-	background-color: wheat;
-	border: 1px solid brown;
-	border-radius: 0.2em;
-
-	
-	color: brown;
-
-	padding: 0.2em;
-
-	margin-bottom: 1em;
-}
-#loginform > ::placeholder {
-	color: sandybrown;
-	font-size: x-large;
-
-	text-align: center;
-
-}
-input:focus {
-	outline: 0;
+#loginform .loading-indicator {
+	min-height: var(--control-h-lg);
+	margin-top: var(--space-xs);
 }
 
-#loginform > p {
-	color: wheat;
-	margin: 0 0 1em 0;
+@media (max-width: 60rem) {
+	#logincontainer { grid-template-columns: minmax(0, 1fr); }
+	#logincontainer .login-art { display: none; }
 }
-

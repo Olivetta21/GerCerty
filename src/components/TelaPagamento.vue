@@ -1,100 +1,108 @@
 <template> 
     <div id="paymentcont" class="scroll-brown">
-        <div class="payoutsholder grid0-0">
+        <aside class="payoutsholder grid0-0">
             <div class="paybutton grid1-0b soft-panel" >
-                <div> Total Pagamento no Periodo: {{ Payment.totalPagamentos }} </div>
-                <button @click="Payment.getPayouts()" :disabled="loadingPO"> recarregar </button>
+                <div class="stat">
+                    <span class="field-label"> Total pagamento no período </span>
+                    <span class="stat-figure mono">{{ Payment.totalPagamentos }}</span>
+                </div>
+                <button type="button" class="btn-icon" title="Recarregar" aria-label="Recarregar" @click="Payment.getPayouts()" :disabled="loadingPO"><AppIcon name="refresh" :size="16" /></button>
             </div>
             <div class="payoutscont scroll-brown grid1-1b soft-panel">
+                <div class="panel-title"><h2>Pagamentos feitos</h2></div>
                 <div v-if="loadingPO" class="loading-indicator">
                     <div class="spinner"></div>
                 </div>
                 <div v-else class="payoutstableholder">
                     <table>
-                        <thead>
+                        <thead class="sortable">
                             <tr>
                                 <th @click="Payment.sortPoBy('ID')"> ID </th>
-                                <th @click="Payment.sortPoBy('DATA')"> DATA </th>
-                                <th @click="Payment.sortPoBy('VALOR')"> VALOR </th>
+                                <th @click="Payment.sortPoBy('DATA')"> Data </th>
+                                <th @click="Payment.sortPoBy('VALOR')" class="num"> Valor </th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="(pay, index) in payouts" :key="index" class="payoutsinfo" @click="Payment.getPaychecks(index)">
-                                <td> {{ pay.pay_id }} </td>
-                                <td> {{ pay.data }} </td>
-                                <td> {{ pay.total }} </td>
+                            <tr v-for="(pay, index) in payouts" :key="index" class="payoutsinfo clickable" @click="Payment.getPaychecks(index)">
+                                <td class="mono"> {{ pay.pay_id }} </td>
+                                <td class="mono"> {{ pay.data }} </td>
+                                <td class="num mono"> {{ pay.total }} </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
             <div class="payoutscont scroll-brown grid1-2b soft-panel">
+                <div class="panel-title"><h2>A pagar</h2></div>
                 <div class="payoutstableholder">
                     <table>
                         <thead>
                             <tr>
-                                <th > TIPO </th>
-                                <th > QUEM </th>
-                                <th > VALOR </th>
+                                <th > Tipo </th>
+                                <th > Quem </th>
+                                <th class="num"> Valor </th>
                             </tr>
                         </thead>
                         <tbody v-if="pendingPays">
-                            <tr v-for="(pay, index) in pendingPays" :key="index" class="payoutsinfo" @click="Payment.returnPendingPay(index)">
+                            <tr v-for="(pay, index) in pendingPays" :key="index" class="payoutsinfo clickable" @click="Payment.returnPendingPay(index)">
                                 <td> {{ pay.borv }} </td>
                                 <td> {{ pay.login }} </td>
-                                <td> {{ pay.valor }} </td>
+                                <td class="num mono"> {{ pay.valor }} </td>
                             </tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-            <div class="paybutton grid1-3b soft-panel">
-                <button @click="Payment.efetuarPagamento()"> Confirmar Pagamento de {{ Payment.totalPendingPay }}</button>    
+            <div class="paybutton grid1-3b">
+                <button type="button" class="btn-primary btn-confirm-pay" @click="Payment.efetuarPagamento()"> Confirmar pagamento de <span class="mono">{{ Payment.totalPendingPay }}</span></button>    
             </div>
-        </div>
+        </aside>
         <div class="paycheckholder grid0-1">
             <div class="pcheader grid1-0">
+                <button type="button" class="btn-icon" title="Voltar" aria-label="Voltar" @click="router.go(-1)"><AppIcon name="back" :size="16" /></button>
                 <div class="paybutton soft-panel">
                     <div class="pcheaderdatesearch">
-                        <span> Periodo de </span>
-                        <input v-model="Payment.datas.in" type="date" placeholder="inicio" />
-                        <span> a </span>
-                        <input v-model="Payment.datas.fi" type="date" placeholder="fim" />
+                        <span class="field-label"> Período de </span>
+                        <input v-model="Payment.datas.in" type="date" aria-label="Início" placeholder="inicio" />
+                        <span class="field-label"> a </span>
+                        <input v-model="Payment.datas.fi" type="date" aria-label="Fim" placeholder="fim" />
                     </div>
-                    <button @click="Payment.getPaychecks()"> Mostrar Pagamentos </button>
-                    <button @click="objArrToCSV2(paychecks, excelCol_pc)"> Excel </button>
+                    <div class="toolbar">
+                        <button type="button" @click="Payment.getPaychecks()"> Mostrar pagamentos </button>
+                        <button type="button" @click="objArrToCSV2(paychecks, excelCol_pc)"><AppIcon name="download" :size="15" /> Excel </button>
+                    </div>
                 </div>
-                <button @click="router.go(-1)"> &#10094; </button>
             </div>
             <div class="pcbody grid1-1">
-                <div class="beneholder grid2-0">
+                <section class="beneholder grid2-0">
                     <div class="benecont scroll-brown grid3-0 soft-panel"> 
+                        <div class="panel-title"><h2>Beneficiários</h2></div>
                         <div v-if="loadingPC" class="loading-indicator">
                             <div class="spinner"></div>
                         </div>
                         <div v-else class="table-holder1"> 
                             <table class="paycheck-table">
-                                <thead>
+                                <thead class="sortable">
                                     <tr class="tbl-head-head">
                                     <th @click="Payment.sortPcBy('borv')">Tipo</th>
                                     <th @click="Payment.sortPcBy('login')">Login</th>
                                     <th @click="Payment.sortPcBy('pago')">Pago</th>
-                                    <th @click="Payment.sortPcBy('valor')">Valor</th>
-                                    <th @click="Payment.sortPcBy('listagem')">Qnt Listagem</th>
+                                    <th @click="Payment.sortPcBy('valor')" class="num">Valor</th>
+                                    <th @click="Payment.sortPcBy('listagem')" class="num">Qnt listagem</th>
                                     <th> Listagem </th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template v-for="(pchk) in paychecks.filter(filtrado => filtrado.borv == 'BENE')" :key="pchk.idpc">
                                     <!-- Linha Principal -->
-                                    <tr class="tbl-head-body" @dblclick="Payment.moveToPendingPay(pchk.idpc)">
+                                    <tr class="tbl-head-body clickable" @dblclick="Payment.moveToPendingPay(pchk.idpc)">
                                         <td> Beneficiario </td>
                                         <td>{{ pchk.login }}</td>
-                                        <td :class="[pchk.pago ? 'pchkpago' : 'pchknaopago']">{{ pchk.pago ? 'SIM' : 'NÃO' }}</td>
-                                        <td>{{ pchk.valor }}</td>
-                                        <td>{{ pchk.listagem.length }}</td>
+                                        <td><span :class="['tag', pchk.pago ? 'pchkpago is-on' : 'pchknaopago is-off']">{{ pchk.pago ? 'SIM' : 'NÃO' }}</span></td>
+                                        <td class="num mono">{{ pchk.valor }}</td>
+                                        <td class="num mono">{{ pchk.listagem.length }}</td>
                                         <td>
-                                        <button @click="Payment.toggleExpand(pchk.idpc)">
+                                        <button type="button" class="btn-quiet" @click="Payment.toggleExpand(pchk.idpc)">
                                             {{ pchk.expand ? 'Colapsar' : 'Expandir' }}
                                         </button>
                                         </td>
@@ -112,30 +120,30 @@
                                                                 <th> Vendedor </th>
                                                                 <th> Beneficiario </th>
                                                                 <th> Certificado </th>
-                                                                <th> Valor Venda </th>
-                                                                <th> Despesa </th>
-                                                                <th> aliq.Bene. </th>
-                                                                <th> aliq.Vend. </th>
-                                                                <th> Parte Beneficiario </th>
-                                                                <th> Parte Vendedor </th>
-                                                                <th> Orteco </th>
+                                                                <th class="num"> Valor venda </th>
+                                                                <th class="num"> Despesa </th>
+                                                                <th class="num"> Alíq. bene. </th>
+                                                                <th class="num"> Alíq. vend. </th>
+                                                                <th class="num"> Parte beneficiario </th>
+                                                                <th class="num"> Parte vendedor </th>
+                                                                <th class="num"> Orteco </th>
                                                                 <th> Data </th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
                                                             <tr class="tbl-lista-body" v-for="(list, listIndex) in pchk.listagem" :key="listIndex">
-                                                                <td> {{ list.venda }} </td>
+                                                                <td class="mono"> {{ list.venda }} </td>
                                                                 <td> {{ list.vendedor }}</td>
                                                                 <td> {{ list.beneficiario }}</td>
                                                                 <td> {{ list.cartao }}</td>
-                                                                <td> {{ list.valor }}</td>
-                                                                <td> {{ list.despesa }}</td>
-                                                                <td> {{ list.bene_pcent }}</td>
-                                                                <td> {{ list.vend_pcent }}</td>
-                                                                <td> {{ list.vlr_bene }}</td>
-                                                                <td> {{ list.vlr_vend }}</td>
-                                                                <td> {{ list.vlr_empresa }}</td>
-                                                                <td> {{ list.data }}</td>
+                                                                <td class="num mono"> {{ list.valor }}</td>
+                                                                <td class="num mono"> {{ list.despesa }}</td>
+                                                                <td class="num mono"> {{ list.bene_pcent }}</td>
+                                                                <td class="num mono"> {{ list.vend_pcent }}</td>
+                                                                <td class="num mono"> {{ list.vlr_bene }}</td>
+                                                                <td class="num mono"> {{ list.vlr_vend }}</td>
+                                                                <td class="num mono"> {{ list.vlr_empresa }}</td>
+                                                                <td class="mono"> {{ list.data }}</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -150,41 +158,42 @@
                         </div>
                     </div>
                     <div class="paybutton i2 grid3-1 soft-panel">
-                        <div>
-                            <div> Beneficiados Pagos: {{ Payment.totalVendasPC[2] }}</div>
-                            <div> Beneficiados não Pagos: {{ Payment.totalVendasPC[3] }} </div>
-                        </div>
-                        <button @click="Payment.moveAllToPendingPay('BENE')"> &#10094; Beneficiados não pagos </button>
+                        <dl class="totals">
+                            <div><dt> Beneficiados pagos </dt><dd class="mono">{{ Payment.totalVendasPC[2] }}</dd></div>
+                            <div><dt> Beneficiados não pagos </dt><dd class="mono">{{ Payment.totalVendasPC[3] }}</dd></div>
+                        </dl>
+                        <button type="button" @click="Payment.moveAllToPendingPay('BENE')"><AppIcon name="back" :size="15" /> Beneficiados não pagos </button>
                     </div>
-                </div>
-                <div class="beneholder grid2-1">
-                    <div class="benecont scroll-brown grid3-0 soft-panel">
+                </section>
+                <section class="beneholder grid2-1">
+                    <div class="benecont scroll-brown grid3-0 soft-panel"> 
+                        <div class="panel-title"><h2>Vendedores</h2></div>
                         <div v-if="loadingPC" class="loading-indicator">
                             <div class="spinner"></div>
                         </div>
                         <div v-else class="table-holder1"> 
                             <table class="paycheck-table">
-                                <thead>
+                                <thead class="sortable">
                                     <tr class="tbl-head-head">
                                     <th @click="Payment.sortPcBy('borv')">Tipo</th>
                                     <th @click="Payment.sortPcBy('login')">Login</th>
                                     <th @click="Payment.sortPcBy('pago')">Pago</th>
-                                    <th @click="Payment.sortPcBy('valor')">Valor</th>
-                                    <th @click="Payment.sortPcBy('listagem')">Qnt Listagem</th>
+                                    <th @click="Payment.sortPcBy('valor')" class="num">Valor</th>
+                                    <th @click="Payment.sortPcBy('listagem')" class="num">Qnt listagem</th>
                                     <th> Listagem </th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <template v-for="(pchk) in paychecks.filter(filtrado => filtrado.borv == 'VEND')" :key="pchk.idpc">
                                     <!-- Linha Principal -->
-                                    <tr class="tbl-head-body" @dblclick="Payment.moveToPendingPay(pchk.idpc)">
+                                    <tr class="tbl-head-body clickable" @dblclick="Payment.moveToPendingPay(pchk.idpc)">
                                         <td> Vendedor </td>
                                         <td>{{ pchk.login }}</td>
-                                        <td :class="[pchk.pago ? 'pchkpago' : 'pchknaopago']" >{{ pchk.pago ? 'SIM' : 'NÃO' }}</td>
-                                        <td>{{ pchk.valor }}</td>
-                                        <td>{{ pchk.listagem.length }}</td>
+                                        <td><span :class="['tag', pchk.pago ? 'pchkpago is-on' : 'pchknaopago is-off']">{{ pchk.pago ? 'SIM' : 'NÃO' }}</span></td>
+                                        <td class="num mono">{{ pchk.valor }}</td>
+                                        <td class="num mono">{{ pchk.listagem.length }}</td>
                                         <td>
-                                        <button @click="Payment.toggleExpand(pchk.idpc)">
+                                        <button type="button" class="btn-quiet" @click="Payment.toggleExpand(pchk.idpc)">
                                             {{ pchk.expand ? 'Colapsar' : 'Expandir' }}
                                         </button>
                                         </td>
@@ -202,30 +211,30 @@
                                                                 <th> Vendedor </th>
                                                                 <th> Beneficiario </th>
                                                                 <th> Certificado </th>
-                                                                <th> Valor Venda </th>
-                                                                <th> Despesa </th>
-                                                                <th> aliq.Bene. </th>
-                                                                <th> aliq.Vend. </th>
-                                                                <th> Parte Beneficiario </th>
-                                                                <th> Parte Vendedor </th>
-                                                                <th> Orteco </th>
+                                                                <th class="num"> Valor venda </th>
+                                                                <th class="num"> Despesa </th>
+                                                                <th class="num"> Alíq. bene. </th>
+                                                                <th class="num"> Alíq. vend. </th>
+                                                                <th class="num"> Parte beneficiario </th>
+                                                                <th class="num"> Parte vendedor </th>
+                                                                <th class="num"> Orteco </th>
                                                                 <th> Data </th>
                                                             </tr>
                                                         </thead>
                                                         <tbody>
                                                             <tr class="tbl-lista-body" v-for="(list, listIndex) in pchk.listagem" :key="listIndex">
-                                                                <td> {{ list.venda }} </td>
+                                                                <td class="mono"> {{ list.venda }} </td>
                                                                 <td> {{ list.vendedor }}</td>
                                                                 <td> {{ list.beneficiario }}</td>
                                                                 <td> {{ list.cartao }}</td>
-                                                                <td> {{ list.valor }}</td>
-                                                                <td> {{ list.despesa }}</td>
-                                                                <td> {{ list.bene_pcent }}</td>
-                                                                <td> {{ list.vend_pcent }}</td>
-                                                                <td> {{ list.vlr_bene }}</td>
-                                                                <td> {{ list.vlr_vend }}</td>
-                                                                <td> {{ list.vlr_empresa }}</td>
-                                                                <td> {{ list.data }}</td>
+                                                                <td class="num mono"> {{ list.valor }}</td>
+                                                                <td class="num mono"> {{ list.despesa }}</td>
+                                                                <td class="num mono"> {{ list.bene_pcent }}</td>
+                                                                <td class="num mono"> {{ list.vend_pcent }}</td>
+                                                                <td class="num mono"> {{ list.vlr_bene }}</td>
+                                                                <td class="num mono"> {{ list.vlr_vend }}</td>
+                                                                <td class="num mono"> {{ list.vlr_empresa }}</td>
+                                                                <td class="mono"> {{ list.data }}</td>
                                                             </tr>
                                                         </tbody>
                                                     </table>
@@ -240,20 +249,20 @@
                         </div>
                     </div>
                     <div class="paybutton i2 grid3-1 soft-panel">
-                        <div>
-                            <div> Vendedores Pagos: {{ Payment.totalVendasPC[0] }}</div>
-                            <div> Vendedores não Pagos: {{ Payment.totalVendasPC[1] }} </div>
-                        </div>
-                        <button @click="Payment.moveAllToPendingPay('VEND')"> &#10094; Vendedores não pagos </button>
+                        <dl class="totals">
+                            <div><dt> Vendedores pagos </dt><dd class="mono">{{ Payment.totalVendasPC[0] }}</dd></div>
+                            <div><dt> Vendedores não pagos </dt><dd class="mono">{{ Payment.totalVendasPC[1] }}</dd></div>
+                        </dl>
+                        <button type="button" @click="Payment.moveAllToPendingPay('VEND')"><AppIcon name="back" :size="15" /> Vendedores não pagos </button>
                     </div>
-                </div>
+                </section>
             </div>
             <div class="paybutton grid1-2 soft-panel">
-                <div>
-                    <div> Total Pago: {{ (Number(Payment.totalVendasPC[0]) + Number(Payment.totalVendasPC[2])).toFixed(2) }} </div>
-                    <div> Total não Pago: {{ (Number(Payment.totalVendasPC[1]) + Number(Payment.totalVendasPC[3])).toFixed(2) }} </div>
-                </div>
-                <button @click="Payment.moveAllToPendingPay('ALL')"> &#10094; Todos os não pagos </button>
+                <dl class="totals">
+                    <div><dt> Total pago </dt><dd class="mono">{{ (Number(Payment.totalVendasPC[0]) + Number(Payment.totalVendasPC[2])).toFixed(2) }}</dd></div>
+                    <div><dt> Total não pago </dt><dd class="mono">{{ (Number(Payment.totalVendasPC[1]) + Number(Payment.totalVendasPC[3])).toFixed(2) }}</dd></div>
+                </dl>
+                <button type="button" @click="Payment.moveAllToPendingPay('ALL')"><AppIcon name="back" :size="15" /> Todos os não pagos </button>
             </div>
         </div>
     </div>
@@ -264,8 +273,10 @@ import Certificados from '../frontend/scripts/Janelas/certificados/Certificados'
 import Payment from '../frontend/scripts/Janelas/payment/Payment';
 import { prepareObjArrToCSV, generateCSV, numToStr } from '../frontend/scripts/utils';
 import router from "@/router";
+import AppIcon from "./AppIcon.vue";
 
 export default {
+    components: { AppIcon },
 	data() {
 		return {
             router,

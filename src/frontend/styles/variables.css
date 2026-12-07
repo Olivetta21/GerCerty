@@ -1,18 +1,19 @@
+/* Legacy variable names, mapped onto the Dose tokens so any old reference still resolves. */
 :root {
-    --padrShadowHover: inset -8px -8px 4px 0px #ff00001c;
-    --bordCinza: rgb(223, 223, 223);
-    --fundoAzul: #00bbff79;
-    --sombraSuave: 3px 3px 6px rgba(0, 0, 0, 0.5);
+    --padrShadowHover: none;
+    --bordCinza: var(--color-rule);
+    --fundoAzul: var(--color-paper);
+    --sombraSuave: var(--shadow-card);
 
-    --cor-borda-escuro: brown;
-    --cor-borda-claro: sandybrown;
-    --background-geral: rgba(0, 187, 255, 0.60);
-    --fundo-principal: wheat;
-    --fundo-principal-claro: rgb(255, 245, 228);
-    --fundo-secundario: rgb(200, 240, 255);
-    --cor-letra-escuro: brown;
-    --cor-letra-claro: wheat;
-    --cor-letra-escuro2: rgb(102, 32, 0);
+    --cor-borda-escuro: var(--color-rule);
+    --cor-borda-claro: var(--color-rule);
+    --background-geral: var(--color-paper);
+    --fundo-principal: var(--color-surface);
+    --fundo-principal-claro: var(--color-paper);
+    --fundo-secundario: var(--color-paper-2);
+    --cor-letra-escuro: var(--color-ink);
+    --cor-letra-claro: var(--color-paper-2);
+    --cor-letra-escuro2: var(--color-ink-2);
 
-    --padding-normal: 10px;
+    --padding-normal: var(--space-sm);
 }

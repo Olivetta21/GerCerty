@@ -14,5 +14,6 @@ export default {
 </script>
 
 <style>
-@import '../src/frontend/styles/default.css';  /* mainpage */
+@import '../src/frontend/styles/default.css';  /* sistema global (Hallmark · Dose) */
+@import '../src/frontend/styles/variables.css';
 </style>

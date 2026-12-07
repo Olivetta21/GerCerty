@@ -1,169 +1,68 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (deal 1/3, seed internal-back-office-tool-digital-cff5·fa12a748·2026-12-07·r0) · redesign: full · page stylesheet, system in default.css · v2.0.0 */
+/* Tela de relatórios · Hallmark · Dose (tokens em default.css) */
 #relatorioholder {
-    padding: 10px;
-    height: 100%;
-    width: 100%;
     display: grid;
-
-    grid-template-areas: 
-    'left left right right right right'
-    ;
-
-    grid-template-columns: repeat(6, 1fr);
-    grid-template-rows: repeat(1, 1fr);
-
-    gap: 20px;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-areas: 'left right';
+    gap: var(--space-md);
+    height: 100%;
+    padding: var(--space-lg);
 }
 
-@media only screen and (max-width: 800px) {
-    #relatorioholder {
-        height: 180%;
-    
-        grid-template-areas: 
-        'left'
-        'right'
-        ;
-    
-        grid-template-columns: repeat(1, 1fr);
-        grid-template-rows: repeat(2, 1fr);
-    }
-}
+#relatorioholder h2 { font-size: var(--text-md); }
+#relatorioholder .num { text-align: right; }
 
 .agndvenda {
     grid-area: left;
-    
-    padding: 10px;
-
     display: grid;
-
-    grid-template-areas:
-    'agvesearch'
-    'agndfeito'
-    'agndfeito'
-    'agndfeito'
-    'agndfeito'
-    'agndfeito'
-    'pgtoreceb'
-    'pgtoreceb'
-    'pgtoreceb'
-    'pgtoreceb'
-    'pgtoreceb'
-    ;
-
-    grid-template-rows: repeat(11, 1fr);
-    grid-template-columns: repeat(1, 1fr);
-
-    gap: 10px;
+    grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-sm);
+    min-height: 0;
 }
 
-.intervdatarelatorio {
-    grid-area: agvesearch;
+.intervdatarelatorio > div {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-
-    gap: 2px;
-}
-.intervdatarelatorio>button {
-    height: 100%;
-    aspect-ratio: 1;
-}
-.intervdatarelatorio>div {
-    flex: auto;
-    display: flex;
-    flex-direction: row;
-    justify-content: space-evenly;
+    flex-wrap: wrap;
     align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
 }
-
-
 
 .blockwtitleatable {
-    padding: 10px;
-
     display: grid;
-
-    grid-template-areas: 
-    'search'
-    'tbl'
-    'tbl'
-    'tbl'
-    'tbl'
-    'tbl'
-    'tbl'
-    'tbl'
-    ;
-
-    grid-template-rows: repeat(8, 1fr);
-
-    gap: 10px;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: var(--space-sm);
+    min-height: 200px;
 }
 
-.agendsfeitos {
-    grid-area: agndfeito;
-}
 .agndfeitosearch {
-    grid-area: search;
-
     display: flex;
-    flex-direction: column;
-
-    justify-content: center;
-
-    text-align: center;
-
-    gap: 10px;
-}
-.agndfeitotable {
-    grid-area: tbl;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
 }
 
-.reltblcont{
-    height: 0;
-}
-.reltblcont td {
-    border: 0;
-}
-
-
-
-
-
-.pagtorecebido {
-    grid-area: pgtoreceb;
-}
-
-
-
-
-
-
-
-
-
-
-
-
-
+.agndfeitotable { min-height: 0; overflow: auto; }
 
 .relgraficoscont {
     grid-area: right;
-
-    padding: 10px;
-
-    display: flex;
-    flex-direction: column;
-
-    align-items: center;
-
-    gap: 30px;
-
-
+    display: grid;
+    align-content: start;
+    gap: var(--space-sm);
+    min-height: 0;
 }
 
+.bmv { display: grid; gap: var(--space-sm); }
+.bmv > div { position: relative; min-width: 0; }
+.bmv.no-perm { padding: var(--space-xl); gap: var(--space-xs); }
 
-.bmv {
-    height: fit-content;
-    width: 100%;
-
-    padding: 20px;
+@media (max-width: 60rem) {
+    #relatorioholder {
+        height: auto;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas: 'left' 'right';
+        padding: var(--space-md);
+    }
+    .agndvenda { grid-template-rows: auto auto auto; }
+    .blockwtitleatable { max-height: 420px; }
 }
