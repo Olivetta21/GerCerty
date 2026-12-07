@@ -8,6 +8,7 @@ import { sleep } from '../../utils';
 import { fetchJson } from '../../fetcher';
 import { noPermissionMsg, tratarRetornosApi } from '../../commonactions';
 import router from '@/router';
+import Certificados from '../certificados/Certificados';
 
 class Login extends Janela {
     static nome = 'Login';
@@ -118,8 +119,11 @@ class Login extends Janela {
 
         const resp = await fetchJson("/loginpage/login.php", [{ "h": "usercred", "b": [login, senha] }]);
 
-        this.setLogged(resp, this.toGoIfFail);
+        const logou = this.setLogged(resp, this.toGoIfFail);
         this.toGoIfFail = null;
+
+        // Se o usuario ainda tem certificados em uso, leva ele direto para a lista deles.
+        if (logou) await Certificados.verificarNaoDevolvidos(this.USERNAME);
 
         const diferenca = 1000 - (Date.now() - lastPrssdLoginTime);
         if (diferenca > 0) await sleep(diferenca);

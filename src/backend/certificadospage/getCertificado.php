@@ -28,6 +28,47 @@ try {
     else if (isset($_POST['nome_cert'])) {
         $p_nome = json_decode($_POST['nome_cert'], true);
     }
+    else if (isset($_POST['usando_por']) || isset($_POST['meus_em_uso'])) {
+        // Certificados que estao em uso (emusopor) por algum usuario.
+        // usando_por: pesquisa pelo nome ou login do usuario (parcial).
+        // meus_em_uso: os certificados em uso pelo proprio usuario logado.
+        if (isset($_POST['meus_em_uso'])) {
+            $p_usuario = $credentials['usuario'];
+            auditar($credentials, "Busca de Certificado", "em uso pelo proprio usuario");
+            $sql = "SELECT v.* FROM vw_certificado_completo v WHERE v.emusopor = :p_usuario ORDER BY v.venc";
+        } else {
+            $p_usuario = trim((string) json_decode($_POST['usando_por'], true));
+            if ($p_usuario === '') {
+                echo correctJson("warn", "informe o nome do usuario");
+                exit;
+            }
+            auditar($credentials, "Busca de Certificado", "usando = " . $p_usuario . ";");
+            $p_usuario = '%' . $p_usuario . '%';
+            $sql = "SELECT v.* FROM vw_certificado_completo v
+                    JOIN usuario u ON u.login = v.emusopor
+                    WHERE (u.nome ILIKE :p_usuario_nome OR u.login ILIKE :p_usuario_login)
+                    ORDER BY v.venc";
+        }
+
+        $stmt = $pdo->prepare($sql);
+        if (isset($_POST['meus_em_uso'])) {
+            $stmt->bindParam(':p_usuario', $p_usuario, PDO::PARAM_STR);
+        } else {
+            $stmt->bindParam(':p_usuario_nome', $p_usuario, PDO::PARAM_STR);
+            $stmt->bindParam(':p_usuario_login', $p_usuario, PDO::PARAM_STR);
+        }
+        $stmt->execute();
+
+        $retornar = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        if ($retornar && count($retornar) > 0) {
+            echo correctJson2(["certificados" => $retornar]);
+            exit;
+        } else {
+            echo correctJson("warn", "nenhum certificado em uso encontrado");
+            exit;
+        }
+    }
     else {
         echo correctJson("error", "nenhum filtro pro certificado foi fornecido");
         exit;

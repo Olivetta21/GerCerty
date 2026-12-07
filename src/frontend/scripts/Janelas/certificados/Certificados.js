@@ -8,6 +8,7 @@ import { fetchJson } from '../../fetcher';
 import { tratarRetornosApi } from "../../commonactions";
 import { floatData } from '../../utils';
 import CertCardModal from './CertCardModal';
+import router from '@/router';
 //import { formatarData } from '../utils';
 
 class Certificados extends Janela {
@@ -18,6 +19,7 @@ class Certificados extends Janela {
     static _endDate = ref(floatData(30));
     static _nomeCert = ref('');
     static _codiCert = ref('');
+    static _usandoNome = ref('');
     static _certs = ref([]);
     static _typeSearch = ref(0);
     static _notifications = ref([]);
@@ -42,6 +44,9 @@ class Certificados extends Janela {
     static get codiCert_() { return this._codiCert }
     static get codiCert() { return this._codiCert.value }
 
+    static get usandoNome_() { return this._usandoNome }
+    static get usandoNome() { return this._usandoNome.value }
+
     static get certs_() { return this._certs }
     static get certs() { return this._certs.value }
 
@@ -52,6 +57,7 @@ class Certificados extends Janela {
             case 0: nome = 'nome'; break;
             case 1: nome = 'data'; break;
             case 2: nome = 'codi'; break;
+            case 3: nome = 'usando'; break;
         }
         return nome;
     }
@@ -68,6 +74,7 @@ class Certificados extends Janela {
     static set typeSearch(arg) { this._typeSearch.value = arg }
     static set nomeCert(arg) { this._nomeCert.value = arg }
     static set codiCert(arg) { this._codiCert.value = arg }
+    static set usandoNome(arg) { this._usandoNome.value = arg }
     static set certs(arg) { this._certs.value = arg }
     static set notifications(arg) { this._notifications.value = arg }
     //#setters
@@ -85,7 +92,7 @@ class Certificados extends Janela {
     }
 
     static swTypeSearch() {
-        if (this.typeSearch + 1 > 2) this.typeSearch = 0;
+        if (this.typeSearch + 1 > 3) this.typeSearch = 0;
         else this.typeSearch++;
     }
 
@@ -127,6 +134,55 @@ class Certificados extends Janela {
         return null;
     }
 
+    // Certificados em uso (nao devolvidos) por um usuario, pesquisando pelo nome ou login dele.
+    static async getCertificadosUsando() {
+        if (!this.usandoNome || !this.usandoNome.trim()) {
+            addToast("Pesquisar por usuario", "Digite o nome do usuario.", "warn");
+            return null;
+        }
+
+        const data = await fetchJson('/certificadospage/getCertificado.php', [{ "h": "usando_por", "b": this.usandoNome.trim() }]);
+
+        if (data['certificados']) {
+            return data['certificados'];
+        }
+        else tratarRetornosApi(data, "Pesquisar por usuario");
+
+        return null;
+    }
+
+    // Chamado logo apos o login: se o usuario logado ainda tem certificados em uso,
+    // abre a tela de certificados ja com a pesquisa feita pelo nome dele e,
+    // em seguida, volta o modo de pesquisa para 'nome' (sem pesquisar de novo).
+    static async verificarNaoDevolvidos(nomeUsuario) {
+        let certs = null;
+        try {
+            const data = await fetchJson('/certificadospage/getCertificado.php', [{ "h": "meus_em_uso", "b": 1 }]);
+            certs = data ? data['certificados'] : null;
+        } catch (error) {
+            console.error("certificados/verificarNaoDevolvidos", error);
+            return false;
+        }
+
+        if (!Array.isArray(certs) || certs.length < 1) return false;
+
+        this.typeSearch = 3;
+        this.usandoNome = nomeUsuario;
+        this.certs = certs;
+        Certificados.addNotification("Pesquisa por " + this.typeSearchNome + ". " + this.certs.length + " resultados.");
+
+        router.push({ name: 'certificados' });
+
+        addToast(
+            "Certificados não devolvidos",
+            "Você está usando " + certs.length + (certs.length > 1 ? " certificados" : " certificado") + ". Lembre-se de devolver.",
+            "warn"
+        );
+
+        this.typeSearch = 0;
+        return true;
+    }
+
     static async getCertificadosData() {
         if (this.startDate && this.endDate) {
             if (this.startDate > this.endDate) {
@@ -159,6 +215,7 @@ class Certificados extends Janela {
                 case 0: certs = await this.getCertificadosNome(); break;
                 case 1: certs = await this.getCertificadosData(); break;
                 case 2: certs = await this.prepareAndGetCertCodigos(); break;
+                case 3: certs = await this.getCertificadosUsando(); break;
             }
 
             if (certs) {

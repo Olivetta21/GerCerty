@@ -40,6 +40,9 @@
             <div v-if="Certificados.typeSearch == 2" id="textCertSearch">
                 <input type="text" aria-label="Codigos dos Certificados" placeholder="Codigos dos Certificados" v-model="Certificados.codiCert">
             </div>
+            <div v-else-if="Certificados.typeSearch == 3" id="textCertSearch">
+                <input type="text" aria-label="Nome do usuário que está usando" placeholder="Nome do usuário que está usando" v-model="Certificados.usandoNome">
+            </div>
             <button type="submit" class="itvd E btn-primary" @click="Certificados.setCertificados()" :disabled="Certificados.loadingCert">
                 <AppIcon name="search" :size="16" /> {{ Certificados.loadingCert ? "Espere..." : "Pesquisar" }}
             </button>
