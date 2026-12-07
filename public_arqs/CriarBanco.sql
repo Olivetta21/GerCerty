@@ -30,6 +30,14 @@ CREATE TABLE certificado (
 	
 	responsavel varchar(64),
 	emusopor VARCHAR(32) references usuario(login),
+    
+    -- Obriga o valor a não ser nulo, não ser vazio e começar e terminar com um caractere alfanumérico
+    CONSTRAINT check_certificado_nome_inicioefimalfanumerico
+        CHECK (
+            nome IS NOT NULL
+            AND nome != ''
+            AND (nome ~ '^[[:alnum:]].*[[:alnum:]]$' OR nome ~ '^[[:alnum:]]$')
+        );
 	
     -- Obriga o valor a estar em maiúsculas
     CONSTRAINT check_certificado_nome_upper
@@ -326,13 +334,19 @@ $$ LANGUAGE plpgsql;
 
 create table telefones_clientes (
     id SERIAL primary key,
-    cliente text check (cliente = upper(cliente)),
-    numero text,
+    cliente text not null,
+    numero text is not null,
     original text,
     anotacao varchar(200),
     prioridade integer not null,
     data timestamp not null default now(),
     quem_inseriu varchar(32) not null references usuario(login)
+
+    CONSTRAINT check_telefones_clientes_cliente_upper
+        CHECK (cliente = UPPER(cliente)),
+    
+    CONSTRAINT check_telefones_clientes_numero_lower
+        CHECK (numero = lower(numero)),
 );
 
 create table usuario_access_token(

@@ -3,6 +3,7 @@ import Certificados from './Janelas/certificados/Certificados';
 import { tratarRetornosApi } from "./commonactions";
 import CertCardModal from './Janelas/certificados/CertCardModal';
 import Login from './Janelas/login/Login';
+import { Math } from 'core-js';
 
 class pgUpdates {
     static lastKnowUpdateId = -1;
@@ -13,8 +14,14 @@ class pgUpdates {
         console.log("Starting LKU at", initLKU);
 
         const myId = ++this.checkUpdtsH;
+        const waitInterval = 1000 + Math.random() * 5000;
         while (myId === this.checkUpdtsH) {
+            const lastCheckTime = Date.now();
             await this.checkUpdates(myId);
+            const timeTaken = Date.now() - lastCheckTime;
+            if (timeTaken < waitInterval) {
+                await new Promise(resolve => setTimeout(resolve, waitInterval - timeTaken));
+            }
         }
         console.log("updt stopped");
     }
